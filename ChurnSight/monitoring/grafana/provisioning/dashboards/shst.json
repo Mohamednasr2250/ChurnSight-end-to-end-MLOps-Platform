@@ -1,0 +1,50 @@
+{
+  "title": "ChurnSight MLOps Dashboard",
+  "uid": "churnsight",
+  "panels": [
+    {
+      "title": "Total Predictions",
+      "type": "stat",
+      "gridPos": { "x": 0, "y": 0, "w": 6, "h": 4 },
+      "targets": [{ "expr": "sum(predictions_total)" }]
+    },
+    {
+      "title": "High Risk Customers",
+      "type": "stat",
+      "gridPos": { "x": 6, "y": 0, "w": 6, "h": 4 },
+      "targets": [{ "expr": "high_risk_customers_total" }]
+    },
+    {
+      "title": "Total API Requests",
+      "type": "stat",
+      "gridPos": { "x": 12, "y": 0, "w": 6, "h": 4 },
+      "targets": [{ "expr": "sum(api_requests_total)" }]
+    },
+    {
+      "title": "Model Errors",
+      "type": "stat",
+      "gridPos": { "x": 18, "y": 0, "w": 6, "h": 4 },
+      "targets": [{ "expr": "model_errors_total" }]
+    },
+    {
+      "title": "API Latency p99",
+      "type": "timeseries",
+      "gridPos": { "x": 0, "y": 4, "w": 12, "h": 8 },
+      "targets": [{
+        "expr": "histogram_quantile(0.99, rate(api_request_latency_seconds_bucket[5m]))",
+        "legendFormat": "p99"
+      }]
+    },
+    {
+      "title": "Predictions by Risk Level",
+      "type": "timeseries",
+      "gridPos": { "x": 12, "y": 4, "w": 12, "h": 8 },
+      "targets": [{
+        "expr": "predictions_total",
+        "legendFormat": "{{risk_level}}"
+      }]
+    }
+  ],
+  "schemaVersion": 38,
+  "version": 1
+}

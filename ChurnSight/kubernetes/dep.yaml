@@ -1,0 +1,43 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: churnsight-api
+  labels:
+    app: churnsight
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: churnsight
+  template:
+    metadata:
+      labels:
+        app: churnsight
+    spec:
+      containers:
+      - name: api
+        image: YOUR_ECR_URI:latest
+        ports:
+        - containerPort: 80
+        env:
+        - name: MLFLOW_TRACKING_URI
+          value: "http://mlflow-service:5000"
+        resources:
+          requests:
+            memory: "256Mi"
+            cpu: "250m"
+          limits:
+            memory: "512Mi"
+            cpu: "500m"
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 80
+          initialDelaySeconds: 30
+          periodSeconds: 10
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 80
+          initialDelaySeconds: 10
+          periodSeconds: 5
