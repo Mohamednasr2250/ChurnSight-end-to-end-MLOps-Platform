@@ -43,10 +43,8 @@ def preprocess_data(df: pd.DataFrame) -> pd.DataFrame:
 #one hot encoding for categ cols
 
     categorical_cols = [
-        "MultipleLines", "InternetService", "OnlineSecurity",
-        "OnlineBackup", "DeviceProtection", "TechSupport",
-        "StreamingTV", "StreamingMovies", "Contract",
-        "PaymentMethod"
+        "MultipleLines","InternetService","OnlineSecurity","OnlineBackup","DeviceProtection","TechSupport",
+        "StreamingTV","StreamingMovies","Contract","PaymentMethod"
     ]
 
     df = pd.get_dummies(df, columns=categorical_cols, drop_first=True)
