@@ -14,7 +14,8 @@ from pydantic import BaseModel, Field
 from typing import Optional, List
 from prometheus_client import Counter, Histogram, generate_latest
 
-# ── App ────────────────────────────────────────────────────
+
+
 app = FastAPI(
     title="ChurnSight — Churn Prediction API",
     description="MLOps pipeline serving churn predictions"
@@ -22,41 +23,42 @@ app = FastAPI(
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_origins=["*"],allow_methods=["*"],allow_headers=["*"],
 )
 
-# ── Prometheus ─────────────────────────────────────────────
+
+
 REQUEST_COUNT   = Counter("api_requests_total",            "Total requests",    ["endpoint"])
 REQUEST_LATENCY = Histogram("api_request_latency_seconds", "Request latency",   ["endpoint"])
 PREDICTIONS     = Counter("predictions_total",             "Predictions",       ["risk_level"])
 HIGH_RISK       = Counter("high_risk_customers_total",     "High risk customers")
 MODEL_ERRORS    = Counter("model_errors_total",            "Model errors")
 
-# ── MLflow ─────────────────────────────────────────────────
+
+
 mlflow.set_tracking_uri(
     os.environ.get("MLFLOW_TRACKING_URI", "http://localhost:5000")
 )
 mlflow.set_experiment("churnsight")
 
-# ── Load model ─────────────────────────────────────────────
+
+
 MODEL_PATH    = os.environ.get("MODEL_PATH",    "models/best_model.pkl")
 FEATURES_PATH = os.environ.get("FEATURES_PATH", "models/feature_names.pkl")
 
 try:
     model         = joblib.load(MODEL_PATH)
     feature_names = joblib.load(FEATURES_PATH)
-    print(f"✅ Model loaded: {type(model).__name__}")
-    print(f"✅ Features: {len(feature_names)}")
+    print(f"model loaded: {type(model).__name__}")
+    print(f"features: {len(feature_names)}")
 except Exception as e:
     model         = None
     feature_names = []
-    print(f"⚠️  No model: {e}")
-    print("   Run: python run_pipeline.py")
+    print(f"no model: {e}")
+    print("   run: python run_pipeline.py")
 
 
-# ── Schemas ────────────────────────────────────────────────
+
 class CustomerFeatures(BaseModel):
     tenure:              int   = Field(..., ge=0)
     MonthlyCharges:      float = Field(..., gt=0)
@@ -77,21 +79,8 @@ class CustomerFeatures(BaseModel):
     class Config:
         schema_extra = {
             "example": {
-                "tenure": 12,
-                "MonthlyCharges": 65.5,
-                "TotalCharges": 786.0,
-                "gender": 1,
-                "Partner": 0,
-                "Dependents": 0,
-                "PhoneService": 1,
-                "PaperlessBilling": 1,
-                "total_services": 2,
-                "is_high_value": 1,
-                "is_long_term": 0,
-                "is_new_customer": 0,
-                "is_monthly_contract": 1,
-                "charges_per_tenure": 5.46,
-                "charge_per_service": 32.75
+                "tenure": 12,"MonthlyCharges": 65.5,"TotalCharges": 786.0,"gender": 1,"Partner": 0,"Dependents": 0,"PhoneService": 1,
+                "PaperlessBilling": 1,"total_services": 2,"is_high_value": 1,"is_long_term": 0,"is_new_customer": 0,"is_monthly_contract": 1,"charges_per_tenure": 5.46,"charge_per_service": 32.75
             }
         }
 
@@ -106,13 +95,14 @@ class BatchRequest(BaseModel):
     customers: List[CustomerFeatures]
 
 
-# ── Endpoints ──────────────────────────────────────────────
+
+
 
 @app.get("/")
 def home():
     REQUEST_COUNT.labels(endpoint="/").inc()
     return {
-        "status":       "ChurnSight is running 🚀",
+        "status":       "ChurnSight is running ",
         "model_loaded": model is not None,
         "problem":      "Telecom Customer Churn Prediction",
         "dataset":      "IBM Telco (7,043 customers)"
@@ -149,7 +139,7 @@ def predict(customer: CustomerFeatures):
     try:
         data = pd.DataFrame([customer.dict()])
 
-        # Align features with training
+        # align features with training
         for col in feature_names:
             if col not in data.columns:
                 data[col] = 0
@@ -160,16 +150,16 @@ def predict(customer: CustomerFeatures):
 
         if probability > 0.7:
             risk_level     = "HIGH"
-            recommendation = "⚠️ Immediate action — offer retention package"
+            recommendation = "Immediate action —offer retention package"
             confidence     = "high"
             HIGH_RISK.inc()
         elif probability > 0.4:
             risk_level     = "MEDIUM"
-            recommendation = "🔶 Monitor — consider proactive outreach"
+            recommendation = " Monitor— consider proactive outreach"
             confidence     = "medium"
         else:
             risk_level     = "LOW"
-            recommendation = "✅ Stable — maintain service quality"
+            recommendation = " Stable —maintain service quality"
             confidence     = "high"
 
         PREDICTIONS.labels(risk_level=risk_level).inc()

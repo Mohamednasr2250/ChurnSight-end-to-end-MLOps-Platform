@@ -101,11 +101,7 @@ def train_all_models(df: pd.DataFrame):
             print(f"{name:<25} {auc_roc:<10.3f} {f1:<10.3f} {cv_auc:<10.3f}")
 
             results[name] = {
-                "model":   model,
-                "auc_roc": auc_roc,
-                "f1":      f1,
-                "acc":     acc,
-                "cv_auc":  cv_auc
+                "model":   model,"auc_roc": auc_roc,"f1": f1,"acc":  acc,"cv_auc":cv_auc
             }
 
             if auc_roc > best_auc:
@@ -125,7 +121,7 @@ def train_all_models(df: pd.DataFrame):
 
 
 def compare_models(results: dict):
-    """Print comparison table."""
+  
     print("\n Model Comparison:")
     print(f"{'Model':<25} {'AUC-ROC':<10} {'F1':<10}")
     print("-"*45)
